@@ -252,10 +252,10 @@ public class  MagicSauce extends LinearOpMode {
      
             double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1);
 
-            Leftfw.setPower((forward + strafe - turn/1.75) / denominator);
-            Leftbw.setPower((forward - strafe - turn/1.75) / denominator);
-            Rightfw.setPower((forward + strafe + turn/1.75) / denominator);
-            Rightbw.setPower((forward - strafe + turn/1.75) / denominator);
+            Leftfw.setPower((forward + strafe - turn/1.25) / denominator);
+            Leftbw.setPower((forward - strafe - turn/1.25) / denominator);
+            Rightfw.setPower((forward + strafe + turn/1.25) / denominator);
+            Rightbw.setPower((forward - strafe + turn/1.25) / denominator);
 
             // --- touch sensor settings ---
             if (touchSensor.getState() == false) {

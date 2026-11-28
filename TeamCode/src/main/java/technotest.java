@@ -364,6 +364,8 @@ public class technotest extends LinearOpMode {
                         Autocenter = 1;
                     } else if (tagId == 16) {
                         Autocenter = 1;
+                    } else {
+                        Autocenter = 0;
                     }
                     if (Autocenter == 1) {
                         if (xCenter > 180) {
