@@ -351,26 +351,74 @@ public class technotest extends LinearOpMode {
                     } else if (tagId == 9) {
                         Autocenter = 1;
                     } else if (tagId == 10) {
-                        Autocenter = 1;
+                        Autocenter = 2;
                     } else if (tagId == 11) {
-                        Autocenter = 1;
+                        Autocenter = 3;
                     } else if (tagId == 12) {
-                        Autocenter = 1;
+                        Autocenter = 4;
                     } else if (tagId == 13) {
                         Autocenter = 1;
                     } else if (tagId == 14) {
-                        Autocenter = 1;
+                        Autocenter = 2;
                     } else if (tagId == 15) {
-                        Autocenter = 1;
+                        Autocenter = 3;
                     } else if (tagId == 16) {
-                        Autocenter = 1;
+                        Autocenter = 4;
                     } else {
                         Autocenter = 0;
                     }
                     if (Autocenter == 1) {
+                        if (xCenter > 140) {
+                            timer.autoTurn = -0.1;
+                        } else if (xCenter < 80) {
+                            timer.autoTurn = 0.1;
+                        } else {
+                            timer.autoTurn = 0;
+                        }
+                        if (yCenter > 100) {
+                            timer.autoForward = 0.1;
+                        } else if (yCenter < 60) {
+                            timer.autoForward = -0.1;
+                        } else {
+                            timer.autoForward = 0;
+                        }
+                    }
+                    if (Autocenter == 2) {
                         if (xCenter > 180) {
-                            timer.autoTurn = -1;
+                            timer.autoTurn = -0.1;
                         } else if (xCenter < 140) {
+                            timer.autoTurn = 0.1;
+                        } else {
+                            timer.autoTurn = 0;
+                        }
+                        if (yCenter > 100) {
+                            timer.autoForward = 0.1;
+                        } else if (yCenter < 60) {
+                            timer.autoForward = -0.1;
+                        } else {
+                            timer.autoForward = 0;
+                        }
+                    }
+                    if (Autocenter == 3) {
+                        if (xCenter > 220) {
+                            timer.autoTurn = -0.1;
+                        } else if (xCenter < 180) {
+                            timer.autoTurn = 0.1;
+                        } else {
+                            timer.autoTurn = 0;
+                        }
+                        if (yCenter > 100) {
+                            timer.autoForward = -0.1;
+                        } else if (yCenter < 60) {
+                            timer.autoForward = 0.1;
+                        } else {
+                            timer.autoForward = 0;
+                        }
+                    }
+                    if (Autocenter == 4) {
+                        if (xCenter > 240) {
+                            timer.autoTurn = -1;
+                        } else if (xCenter < 180) {
                             timer.autoTurn = 1;
                         } else {
                             timer.autoTurn = 0;
@@ -391,6 +439,7 @@ public class technotest extends LinearOpMode {
             /*
             gets the current Position (x & y in mm, and heading in degrees) of the robot, and prints it.
              */
+
             Xcord = timer.getXcoord();
             Ycord = timer.getYcoord();
             Dcord = timer.getOrientation();
@@ -438,7 +487,7 @@ public class technotest extends LinearOpMode {
             double Dspeed = (Math.abs(Dps - Dcord) / 5);
 
             Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
-
+/*
             if (Ddif < -0.05) {
                 Dswipswap = 1;
             } else if (Ddif > 0.05) {
@@ -466,7 +515,7 @@ public class technotest extends LinearOpMode {
                 if (Xcord == Xps && Ycord == Yps) {
                     Order += 1;
                 }
-
+*/
 
                 waitForStart();
                 Yps = 0;
