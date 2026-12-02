@@ -48,16 +48,7 @@ public class technotest extends LinearOpMode {
     private int spinpos = 0;
     private final double spinoff = 0;
     private final int spinWaitTime = 0;
-    private double Xcord = 0;
-    private double Ycord = 0;
-    private double Dcord = 0;
-    private int Order = 0;
-    private double Xps = 0;
-    private double Yps = 0;
-    private double Dps = 0;
-    private double Distance = 0;
-    private double Dswipswap = 0;
-    private double point = 0;
+
     private final int READ_PERIOD = 1;
     private boolean Inactor = false;
     private double shooterOrder = 0;
@@ -93,6 +84,15 @@ public class technotest extends LinearOpMode {
         public int autoInput = 0;
         public boolean autoFlick = false;
         public int autoSpinBump = 0;
+        private double Xcord = 0;
+        private double Ycord = 0;
+        private double Dcord = 0;
+        private double Xps = 0;
+        private double Yps = 0;
+        private double Dps = 0;
+
+        // moving variables
+
 
         int instruction = 0;
         long startTime;
@@ -236,6 +236,45 @@ public class technotest extends LinearOpMode {
         Double getOrientation() {
             Pose2D pos = odo.getPosition();
             return pos.getHeading(AngleUnit.RADIANS);
+        }
+        void MovetoPosition() {
+            double Dswipswap;
+            double point = 0;
+            double Order = 0;
+            double Xdif = (Xps - this.getXcoord());
+            double Ydif = (Yps - this.getYcoord());
+            double Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
+            double Speed = (Distance / 10);
+            Dps = Math.atan2(Xdif, Ydif);
+            double Ddif = (Dps - Dcord);
+            double Dspeed = (Math.abs(Dps - Dcord) / 5);
+
+            if (Ddif < -0.05) {
+                Dswipswap = 1;
+            } else if (Ddif > 0.05) {
+                Dswipswap = 0;
+            } else {
+                Dswipswap = 2;
+            }
+
+            if (Dswipswap == 0) {
+                this.autoTurn = (Dspeed * -1);
+                point = 0;
+            } else if (Dswipswap == 1) {
+
+                this.autoTurn = Dspeed;
+                if (Distance >= 20) {
+                    this.autoForward = Speed / 2;
+                } else if (Distance <= -20) {
+                    this.autoForward = -Speed / 2;
+                } else {
+                    this.autoForward = 0;
+                }
+            }
+
+            if (Xcord == Xps && Ycord == Yps) {
+                Order += 1;
+            }
         }
 
 
@@ -440,16 +479,10 @@ public class technotest extends LinearOpMode {
             gets the current Position (x & y in mm, and heading in degrees) of the robot, and prints it.
              */
 
-            Xcord = timer.getXcoord();
-            Ycord = timer.getYcoord();
-            Dcord = timer.getOrientation();
 
             telemetry.addData("Velocity", timer.getVelocityString());
             telemetry.addData("Position", timer.getPositionString());
-            telemetry.addData("Point", point);
-            telemetry.addData("Dswipswap", Dswipswap);
-            telemetry.addData("timer", timer.currentTime);
-            telemetry.addData("Order", Order);
+
             telemetry.update();
             /*
             gets the current Velocity (x & y in mm/sec and heading in degrees/sec) and prints it.
@@ -478,52 +511,11 @@ public class technotest extends LinearOpMode {
 
 
             timer.update();
-            double Speed = (Distance / 10);
 
-            double Xdif = (Xps - Xcord);
-            double Ydif = (Yps - Ycord);
-            Dps = Math.atan2(Xdif, Ydif);
-            double Ddif = (Dps - Dcord);
-            double Dspeed = (Math.abs(Dps - Dcord) / 5);
 
-            Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
-/*
-            if (Ddif < -0.05) {
-                Dswipswap = 1;
-            } else if (Ddif > 0.05) {
-                Dswipswap = 0;
-            } else {
-                Dswipswap = 2;
-            }
 
-            if (Dswipswap == 0) {
-               timer.update();
-               timer.autoTurn = (Dspeed * -1);
-               point = 0;
-            } else if (Dswipswap == 1) {
-                timer.update();
-                timer.autoTurn = Dspeed;
-                if (Distance >= 20) {
-                    timer.autoForward = Speed / 2;
-                } else if (Distance <= -20) {
-                    timer.autoForward = -Speed / 2;
-                } else {
-                    timer.autoForward = 0;
-                }
-            }
-
-                if (Xcord == Xps && Ycord == Yps) {
-                    Order += 1;
-                }
-*/
 
                 waitForStart();
-                Yps = 0;
-                Xps = 50;
-                if (Order == 1) {
-                    Xps = 50;
-                }
-
 
                 //allows a wait before you can press the button again
 
