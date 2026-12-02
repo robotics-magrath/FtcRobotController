@@ -239,8 +239,9 @@ public class technotest extends LinearOpMode {
         }
         void MovetoPosition() {
             double Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
-            double Dswipswap
+            double Dswipswap;
             double Speed = (Distance / 10);
+            double point = 0;
 
             double Xdif = (Xps - this.getXcoord());
             double Ydif = (Yps - this.getYcoord());
@@ -257,7 +258,6 @@ public class technotest extends LinearOpMode {
             }
 
             if (Dswipswap == 0) {
-
                 this.autoTurn = (Dspeed * -1);
                 point = 0;
             } else if (Dswipswap == 1) {
@@ -430,16 +430,11 @@ public class technotest extends LinearOpMode {
             /*
             gets the current Position (x & y in mm, and heading in degrees) of the robot, and prints it.
              */
-            Xcord = timer.getXcoord();
-            Ycord = timer.getYcoord();
-            Dcord = timer.getOrientation();
+           
 
             telemetry.addData("Velocity", timer.getVelocityString());
             telemetry.addData("Position", timer.getPositionString());
-            telemetry.addData("Point", point);
-            telemetry.addData("Dswipswap", Dswipswap);
-            telemetry.addData("timer", timer.currentTime);
-            telemetry.addData("Order", Order);
+
             telemetry.update();
             /*
             gets the current Velocity (x & y in mm/sec and heading in degrees/sec) and prints it.
