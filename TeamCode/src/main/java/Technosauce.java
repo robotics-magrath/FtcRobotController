@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -14,12 +13,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 import org.firstinspires.ftc.robotcore.internal.system.Deadline;
 
-import java.math.MathContext;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 @TeleOp(name="BioBuzz Auto", group="Linear Opmode")
-public class technotest extends LinearOpMode {
+public class Technosauce extends LinearOpMode {
 
 
     double oldTime = 0;
@@ -156,11 +154,7 @@ public class technotest extends LinearOpMode {
             currentTime = System.currentTimeMillis() - startTime;
             switch (myState) {
                 case MOVE:
-                    autoForward = 1;
-                    if (currentTime > targetTime) {
-                        myState = TechnoState.NEXT;
-                        autoForward = 0;
-                    }
+                    MovetoPosition();
                     break;
                 case SHOOT:
                     autoOutput = 1;
@@ -288,8 +282,9 @@ public class technotest extends LinearOpMode {
         DcMotor Rightfw = hardwareMap.dcMotor.get("Rightfw");
         DcMotor Leftfw = hardwareMap.dcMotor.get("Leftfw");
         DcMotor Intake = hardwareMap.dcMotor.get("Intake");
-        DcMotor Spool = hardwareMap.dcMotor.get("Spool");
-        Servo Disengager = hardwareMap.get(Servo.class, "Disengager");
+        DcMotor Shooter = hardwareMap.dcMotor.get("bluey");
+        Servo lifter = hardwareMap.get(Servo.class, "lifter");
+        Servo blocker = hardwareMap.get(Servo.class, "blocker");
         touchSensor = hardwareMap.get(DigitalChannel.class, "Reingager");
         // Husky Hardware Mapping
         huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
@@ -515,7 +510,7 @@ public class technotest extends LinearOpMode {
 
 
 
-                waitForStart();
+                
 
                 //allows a wait before you can press the button again
 

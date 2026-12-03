@@ -28,6 +28,8 @@ public class  testOpmode extends LinearOpMode {
         DcMotor motor = hardwareMap.dcMotor.get("motor");
 
 
+ waitForStart();
+ while (opModeIsActive())
         power = gamepad1.left_stick_x;
 
         motor.setPower(power);
