@@ -5,11 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.DigitalChannel;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.TouchSensor;
-import com.qualcomm.robotcore.hardware.DigitalChannel;
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -37,11 +34,11 @@ public class  MagicSauce extends LinearOpMode {
     private RobotState currentState = RobotState.INIT;
 
     // --- set positions for disengager ---
-    private static final double DISENGAGER_DISENGAGED_POSITION = 1.0;
-    private static final double DISENGAGER_ENGAGED_POSITION = -1.0;
+    private static final double BLOCKED = 1.0;
+    private static final double UNBLOCKED = -1.0;
 
-    private static final double  OPEN_POSITION = 1.0;
-    private static final double CLOSED_POSITION = -1.0;
+    private static final double  LIFTED = 1.0;
+    private static final double UNLIFTED = -1.0;
 
 
     // --- important variables ---
@@ -49,7 +46,8 @@ public class  MagicSauce extends LinearOpMode {
     private boolean Inactor = false;
     private double shooterOrder = 0;
     private double Reingager = 0;
-    private DigitalChannel touchSensor;
+    private double shootPower = 0;
+
 
 
 
@@ -138,10 +136,9 @@ public class  MagicSauce extends LinearOpMode {
         DcMotor Rightfw = hardwareMap.dcMotor.get("Rightfw");
         DcMotor Leftfw = hardwareMap.dcMotor.get("Leftfw");
         DcMotor Intake = hardwareMap.dcMotor.get("Intake");
-        DcMotor Spool = hardwareMap.dcMotor.get("Spool");
-        Servo Disengager = hardwareMap.get(Servo.class, "Disengager");
-        Servo bumpers = hardwareMap.get(Servo.class, "bumpers");
-        touchSensor =  hardwareMap.get(DigitalChannel.class, "Reingager");
+        DcMotor Shooter = hardwareMap.dcMotor.get("bluey");
+        Servo blocker = hardwareMap.get(Servo.class, "blocker");
+        Servo lifter = hardwareMap.get(Servo.class, "lifter");
 
         // --- Drive motor setup ---
         Rightfw.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -154,7 +151,7 @@ public class  MagicSauce extends LinearOpMode {
         Intake.setPower(targetIntake);
 
         // --- touch sensor setup ---
-        touchSensor.setMode(DigitalChannel.Mode.INPUT);
+
 
 
         // Wait for the game to start (driver presses START)
@@ -193,57 +190,26 @@ public class  MagicSauce extends LinearOpMode {
 
         waitForStart();
             //--- shooter controls ---
-            if (gamepad2.x) {
-                Spool.setPower(-1);
-            } else {
-                Spool.setPower(0);
-            }
-
-            if (gamepad2.y) {
-                Spool.setPower(1);
-            } else {
-                Spool.setPower(0);
-            }
 
 
-           /* if (gamepad2.left_bumper && !Inactor) {
-                Inactor = true;
-                shooterOrder += 1;
-            }
 
-            if (!gamepad2.left_bumper && shooterOrder == 0) {
-                Inactor = false;
-            }
 
-            if (shooterOrder == 1) {
-                Disengager.setPosition(DISENGAGER_DISENGAGED_POSITION);
-                shooterOrder += 1;
-            } else if (shooterOrder == 2) {
-                if (0 == Reingager) {
-                    Spool.setPower(0.3);
-                } else if (Reingager == 1) {
-                    Disengager.setPosition(DISENGAGER_ENGAGED_POSITION);
-                    Spool.setPower(0);
-                    shooterOrder += 1;
-                }
-            } else if (shooterOrder == 3) {
-                shooterOrder = 0;
-            }
-
-           // --- intake controls ---
             if (gamepad2.dpad_up) {
-                targetIntake = 7;
-            } else if (gamepad2.dpad_down) {
+                shootPower = 1;
+                targetIntake = 1;
+            } else if (gamepad2.dpad_down){
+                shootPower = 0;
                 targetIntake = 0;
             }
-
             if (gamepad2.x) {
-                bumpers.setPosition(OPEN_POSITION);
+                blocker.setPosition(UNBLOCKED);
+                lifter.setPosition(LIFTED);
+            } if (gamepad2.y) {
+                blocker.setPosition(BLOCKED);
+                lifter.setPosition(UNLIFTED);
             }
 
-            if (gamepad2.y) {
-                bumpers.setPosition(CLOSED_POSITION);
-            }*/
+
 
             // --- Drive control ---
             double forward = gamepad1.left_stick_y;
@@ -257,18 +223,13 @@ public class  MagicSauce extends LinearOpMode {
             Rightfw.setPower((forward + strafe + turn/1.25) / denominator);
             Rightbw.setPower((forward - strafe + turn/1.25) / denominator);
 
-            // --- touch sensor settings ---
-            if (touchSensor.getState() == false) {
-                Reingager = 1;
-            } else {
-                Reingager = 0;
-            }
-
-
+            // --- power settings for intake and shooter ---
+                Shooter.setPower(shootPower);
+                Intake.setPower(targetIntake);
 
             // --- Telemetry ---
 
-            telemetry.addData("shooterOrder" ,shooterOrder);
+            telemetry.addData("turret power" ,shootPower);
             telemetry.addData("Reingager" , Reingager);
             telemetry.update();
         }
