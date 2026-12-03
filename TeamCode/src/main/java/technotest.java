@@ -390,24 +390,56 @@ public class technotest extends LinearOpMode {
                     } else if (tagId == 9) {
                         Autocenter = 1;
                     } else if (tagId == 10) {
-                        Autocenter = 2;
+                        Autocenter = 1;
                     } else if (tagId == 11) {
-                        Autocenter = 3;
+                        Autocenter = 1;
                     } else if (tagId == 12) {
-                        Autocenter = 4;
+                        Autocenter = 1;
                     } else if (tagId == 13) {
                         Autocenter = 1;
                     } else if (tagId == 14) {
-                        Autocenter = 2;
+                        Autocenter = 1;
                     } else if (tagId == 15) {
-                        Autocenter = 3;
+                        Autocenter = 1;
                     } else if (tagId == 16) {
-                        Autocenter = 4;
+                        Autocenter = 1;
                     } else {
                         Autocenter = 0;
                     }
                     if (Autocenter == 1) {
-                        if (xCenter > 140) {
+                        if (xCenter > 240) {
+                            timer.autoTurn = -0.2;
+                        } else if (xCenter < 80) {
+                            timer.autoTurn = 0.2;
+                        } else {
+                            timer.autoTurn = 0;
+                        }
+                        if (yCenter > 200) {
+                            timer.autoForward = -0.2;
+                        } else if (yCenter < 40) {
+                            timer.autoForward = 0.2;
+                        } else {
+                            timer.autoForward = 0;
+                        }
+                    }
+                    if (Autocenter == 2) {
+                        if (xCenter > 240) {
+                            timer.autoTurn = -0.1;
+                        } else if (xCenter < 80) {
+                            timer.autoTurn = 0.1;
+                        } else {
+                            timer.autoTurn = 0;
+                        }
+                        if (yCenter > 100) {
+                            timer.autoForward = -0.1;
+                        } else if (yCenter < 60) {
+                            timer.autoForward = 0.1;
+                        } else {
+                            timer.autoForward = 0;
+                        }
+                    }
+                    if (Autocenter == 3) {
+                        if (xCenter > 240) {
                             timer.autoTurn = -0.1;
                         } else if (xCenter < 80) {
                             timer.autoTurn = 0.1;
@@ -422,50 +454,18 @@ public class technotest extends LinearOpMode {
                             timer.autoForward = 0;
                         }
                     }
-                    if (Autocenter == 2) {
-                        if (xCenter > 180) {
-                            timer.autoTurn = -0.1;
-                        } else if (xCenter < 140) {
-                            timer.autoTurn = 0.1;
-                        } else {
-                            timer.autoTurn = 0;
-                        }
-                        if (yCenter > 100) {
-                            timer.autoForward = 0.1;
-                        } else if (yCenter < 60) {
-                            timer.autoForward = -0.1;
-                        } else {
-                            timer.autoForward = 0;
-                        }
-                    }
-                    if (Autocenter == 3) {
-                        if (xCenter > 220) {
-                            timer.autoTurn = -0.1;
-                        } else if (xCenter < 180) {
-                            timer.autoTurn = 0.1;
-                        } else {
-                            timer.autoTurn = 0;
-                        }
-                        if (yCenter > 100) {
-                            timer.autoForward = -0.1;
-                        } else if (yCenter < 60) {
-                            timer.autoForward = 0.1;
-                        } else {
-                            timer.autoForward = 0;
-                        }
-                    }
                     if (Autocenter == 4) {
-                        if (xCenter > 240) {
-                            timer.autoTurn = -1;
-                        } else if (xCenter < 180) {
-                            timer.autoTurn = 1;
+                        if (xCenter > 300) {
+                            timer.autoTurn = -0.1;
+                        } else if (xCenter < 160) {
+                            timer.autoTurn = 0.1;
                         } else {
                             timer.autoTurn = 0;
                         }
                         if (yCenter > 100) {
-                            timer.autoForward = 1;
+                            timer.autoForward = -0.1;
                         } else if (yCenter < 60) {
-                            timer.autoForward = -1;
+                            timer.autoForward = 0.1;
                         } else {
                             timer.autoForward = 0;
                         }
