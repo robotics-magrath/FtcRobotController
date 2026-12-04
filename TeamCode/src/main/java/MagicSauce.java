@@ -38,8 +38,8 @@ public class  MagicSauce extends LinearOpMode {
     private static final double BLOCKED = -1.0;
     private static final double UNBLOCKED = 1.0;
 
-    private static final double  LIFTED = 1.0;
-    private static final double UNLIFTED = -1.0;
+    private static final double  LIFTED = -1.0;
+    private static final double UNLIFTED = 1.0;
 
 
     // --- important variables ---
@@ -47,8 +47,10 @@ public class  MagicSauce extends LinearOpMode {
     private boolean Inactor = false;
     private double shooterOrder = 0;
     private double Reingager = 0;
-    private double shootPower = 0.8;
-    private double maxVel = 2600;
+    boolean shooterstop = false;
+    private double shootPower = 0;
+    private double v = 0;
+    private double maxVel = 2000;
     private double F = 32767.0/maxVel;
     private double P = 0.1 * F;
     private double I = 0.1 * P;
@@ -171,7 +173,7 @@ public class  MagicSauce extends LinearOpMode {
         resetRuntime();
         Robott timer = new Robott();
         timer.start(hardwareMap.get(GoBildaPinpointDriver.class,"odowheels"));
-
+        int wait = 0;
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
@@ -187,26 +189,30 @@ public class  MagicSauce extends LinearOpMode {
             gets the current Position (x & y in mm, and heading in degrees) of the robot, and prints it.
              */
             telemetry.addData("Position", timer.getPosition());
-
-            /*
-            gets the current Velocity (x & y in mm/sec and heading in degrees/sec) and prints it.
-             */
             telemetry.addData("Velocity", timer.getVelocity());
-
-
-
-
-
-        telemetry.addData("Status", "Initialized");
+            telemetry.addData("Status", "Initialized");
 
 
         waitForStart();
+
+
+        if (shooterstop == true) {
+            wait += 1;
+        }
+        if (wait == 30) {
+            shooterstop = false;
+            wait = 0;
+        }
             //--- shooter controls ---
-            if (gamepad2.dpad_up) {
+
+
+            if (gamepad2.dpad_up && shooterstop == false) {
                 shootPower += 0.1;
+                shooterstop = true;
                 //blocker.setPosition(UNBLOCKED);
-            } else if (gamepad2.dpad_down){
+            } else if (gamepad2.dpad_down && shooterstop == false){
                 shootPower -= 0.1;
+                shooterstop = true;
                 //blocker.setPosition(BLOCKED);
             }
 
@@ -219,8 +225,9 @@ public class  MagicSauce extends LinearOpMode {
 
             //--- lifter controls ---
             if (gamepad2.x) {
-                lifter.setPosition(LIFTED);
-                lifter.setPosition(UNLIFTED);
+                v = LIFTED;
+            } else if (gamepad2.y) {
+                v = UNLIFTED;
             }
 
 
@@ -240,9 +247,9 @@ public class  MagicSauce extends LinearOpMode {
             // --- power settings for intake and shooter ---
                 Shooter.setVelocity(shootPower * maxVel);
                 Intake.setPower(targetIntake);
-
+                lifter.setPosition(v);
             // --- Telemetry ---
-
+            telemetry.addData("lifter postition" ,lifter.getPosition());
             telemetry.addData("turret power" ,shootPower);
             telemetry.addData("shooter velocity" , Shooter.getVelocity());
             telemetry.addData("Reingager" , Reingager);
