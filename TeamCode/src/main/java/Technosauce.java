@@ -51,7 +51,7 @@ public class Technosauce extends LinearOpMode {
     private double shooterOrder = 0;
     private double Reingager = 0;
     boolean shooterstop = false;
-    private double shootPower = 0;
+
     private double maxVel = 2000;
     private double F = 32767.0/maxVel;
     private double P = 0.1 * F;
@@ -63,6 +63,35 @@ public class Technosauce extends LinearOpMode {
 
 
     // --- Helper class for timing
+    @Override
+    public void runOpMode() {
+        // --- Hardware Mapping ---
+        DcMotor Leftbw = hardwareMap.dcMotor.get("Leftbw");
+        DcMotor Rightbw = hardwareMap.dcMotor.get("Rightbw");
+        DcMotor Rightfw = hardwareMap.dcMotor.get("Rightfw");
+        DcMotor Leftfw = hardwareMap.dcMotor.get("Leftfw");
+        DcMotor Intake = hardwareMap.dcMotor.get("Intake");
+        Shooter = hardwareMap.get(DcMotorEx.class, "bluey");
+        Servo lifter = hardwareMap.get(Servo.class, "lifter");
+        Servo blocker = hardwareMap.get(Servo.class, "blocker");
+        // Husky Hardware Mapping
+        huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
+
+        // --- Drive motor setup ---
+        Rightfw.setDirection(DcMotorSimple.Direction.REVERSE);
+        Rightbw.setDirection(DcMotorSimple.Direction.REVERSE);
+        Deadline rateLimit = new Deadline(READ_PERIOD, TimeUnit.SECONDS);
+
+        // --- Intake setup ---
+        Intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        Intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Intake.setPower(targetIntake);
+
+        // --- Shooter setup ---
+        Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        Shooter.setVelocityPIDFCoefficients(P, I, D, F);
     static class Robott {
         private enum TechnoState {
             STATE,
@@ -86,6 +115,7 @@ public class Technosauce extends LinearOpMode {
         public int autoOutput = 0;
         public int autoInput = 0;
         public boolean autoFlick = false;
+        private double shootPower = 0;
         public int autoSpinBump = 0;
         private double Xcord = 0;
         private double Ycord = 0;
@@ -232,7 +262,8 @@ public class Technosauce extends LinearOpMode {
             return pos.getHeading(AngleUnit.RADIANS);
         }
         void Shooting() {
-            
+
+
         }
         
         
@@ -280,35 +311,7 @@ public class Technosauce extends LinearOpMode {
 
     }
 
-    @Override
-    public void runOpMode() {
-        // --- Hardware Mapping ---
-        DcMotor Leftbw = hardwareMap.dcMotor.get("Leftbw");
-        DcMotor Rightbw = hardwareMap.dcMotor.get("Rightbw");
-        DcMotor Rightfw = hardwareMap.dcMotor.get("Rightfw");
-        DcMotor Leftfw = hardwareMap.dcMotor.get("Leftfw");
-        DcMotor Intake = hardwareMap.dcMotor.get("Intake");
-        Shooter = hardwareMap.get(DcMotorEx.class, "bluey");
-        Servo lifter = hardwareMap.get(Servo.class, "lifter");
-        Servo blocker = hardwareMap.get(Servo.class, "blocker");
-        // Husky Hardware Mapping
-        huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
 
-        // --- Drive motor setup ---
-        Rightfw.setDirection(DcMotorSimple.Direction.REVERSE);
-        Rightbw.setDirection(DcMotorSimple.Direction.REVERSE);
-        Deadline rateLimit = new Deadline(READ_PERIOD, TimeUnit.SECONDS);
-
-        // --- Intake setup ---
-        Intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        Intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        Intake.setPower(targetIntake);
-
-        // --- Shooter setup ---
-        Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        Shooter.setVelocityPIDFCoefficients(P, I, D, F);
 
 
 
@@ -484,7 +487,6 @@ public class Technosauce extends LinearOpMode {
                 double forward =Bart.autoForward;
                 double strafe =Bart.autoStrafe;
                 double turn =Bart.autoTurn;
-                boolean flick =Bart.autoFlick;
 
                 double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1);
 
