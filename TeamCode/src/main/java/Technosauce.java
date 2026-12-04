@@ -3,6 +3,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -38,24 +39,28 @@ public class Technosauce extends LinearOpMode {
     // Arm and wrist target positions for each state
 
 
-    private static final double DISENGAGER_DISENGAGED_POSITION = 1.0;
-    private static final double DISENGAGER_ENGAGED_POSITION = -1.0;
-    private HuskyLens huskyLens;
-    private int targetOutake = 0;
-    private int targetIntake = 0;
-    private int spinpos = 0;
-    private final double spinoff = 0;
-    private final int spinWaitTime = 0;
+    private static final double BLOCKED = -1.0;
+    private static final double UNBLOCKED = 1.0;
 
+    private static final double  LIFTED = -1.0;
+    private static final double UNLIFTED = 1.0;
+    private HuskyLens huskyLens;
+    private int targetIntake = 0;
     private final int READ_PERIOD = 1;
     private boolean Inactor = false;
     private double shooterOrder = 0;
     private double Reingager = 0;
+    boolean shooterstop = false;
+    private double shootPower = 0;
+    private double maxVel = 2000;
+    private double F = 32767.0/maxVel;
+    private double P = 0.1 * F;
+    private double I = 0.1 * P;
+    private double D = 0;
 
-    private double autoShoot = 0;
-    private DigitalChannel touchSensor;
 
-    private final boolean spinWait = false;
+    public DcMotorEx Shooter;
+
 
     // --- Helper class for timing
     static class Robott {
@@ -514,13 +519,10 @@ public class Technosauce extends LinearOpMode {
 
                 //allows a wait before you can press the button again
 
-                spinpos = (spinpos +Bart.autoSpinBump);
-
 
                Bart.update();
 
                 // --- Manual arm control with d-pad ---
-                targetOutake =Bart.autoOutput;
 
                 targetIntake =Bart.autoInput;
 
