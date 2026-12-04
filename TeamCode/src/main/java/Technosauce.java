@@ -157,12 +157,7 @@ public class Technosauce extends LinearOpMode {
                     MovetoPosition();
                     break;
                 case SHOOT:
-                    autoOutput = 1;
-                    autoFlick = true;
-
-                    if (currentTime > targetTime) {
-                        myState = TechnoState.SHOOTSPIN;
-                    }
+                    Shooting();
                     break;
                 case SHOOTSPIN:
                     autoSpinBump = 2;
@@ -231,6 +226,12 @@ public class Technosauce extends LinearOpMode {
             Pose2D pos = odo.getPosition();
             return pos.getHeading(AngleUnit.RADIANS);
         }
+        void Shooting() {
+            
+        }
+        
+        
+        
         void MovetoPosition() {
             double Dswipswap;
             double point = 0;
@@ -308,8 +309,8 @@ public class Technosauce extends LinearOpMode {
         // Wait for the game to start (driver presses START)
         waitForStart();
         resetRuntime();
-        Robott timer = new Robott();
-        timer.start(hardwareMap.get(GoBildaPinpointDriver.class, "odowheels"));
+        Robott Bart = new Robott();
+        Bart.start(hardwareMap.get(GoBildaPinpointDriver.class, "odowheels"));
 
 
         // run until the end of the match (driver presses STOP)
@@ -403,66 +404,66 @@ public class Technosauce extends LinearOpMode {
                     }
                     if (Autocenter == 1) {
                         if (xCenter > 240) {
-                            timer.autoTurn = -0.2;
+                            Bart.autoTurn = -0.2;
                         } else if (xCenter < 80) {
-                            timer.autoTurn = 0.2;
+                            Bart.autoTurn = 0.2;
                         } else {
-                            timer.autoTurn = 0;
+                            Bart.autoTurn = 0;
                         }
                         if (yCenter > 200) {
-                            timer.autoForward = -0.2;
+                            Bart.autoForward = -0.2;
                         } else if (yCenter < 40) {
-                            timer.autoForward = 0.2;
+                            Bart.autoForward = 0.2;
                         } else {
-                            timer.autoForward = 0;
+                            Bart.autoForward = 0;
                         }
                     }
                     if (Autocenter == 2) {
                         if (xCenter > 240) {
-                            timer.autoTurn = -0.1;
+                            Bart.autoTurn = -0.1;
                         } else if (xCenter < 80) {
-                            timer.autoTurn = 0.1;
+                            Bart.autoTurn = 0.1;
                         } else {
-                            timer.autoTurn = 0;
+                            Bart.autoTurn = 0;
                         }
                         if (yCenter > 100) {
-                            timer.autoForward = -0.1;
+                            Bart.autoForward = -0.1;
                         } else if (yCenter < 60) {
-                            timer.autoForward = 0.1;
+                            Bart.autoForward = 0.1;
                         } else {
-                            timer.autoForward = 0;
+                           Bart.autoForward = 0;
                         }
                     }
                     if (Autocenter == 3) {
                         if (xCenter > 240) {
-                            timer.autoTurn = -0.1;
+                           Bart.autoTurn = -0.1;
                         } else if (xCenter < 80) {
-                            timer.autoTurn = 0.1;
+                           Bart.autoTurn = 0.1;
                         } else {
-                            timer.autoTurn = 0;
+                           Bart.autoTurn = 0;
                         }
                         if (yCenter > 100) {
-                            timer.autoForward = 0.1;
+                           Bart.autoForward = 0.1;
                         } else if (yCenter < 60) {
-                            timer.autoForward = -0.1;
+                           Bart.autoForward = -0.1;
                         } else {
-                            timer.autoForward = 0;
+                           Bart.autoForward = 0;
                         }
                     }
                     if (Autocenter == 4) {
                         if (xCenter > 300) {
-                            timer.autoTurn = -0.1;
+                           Bart.autoTurn = -0.1;
                         } else if (xCenter < 160) {
-                            timer.autoTurn = 0.1;
+                           Bart.autoTurn = 0.1;
                         } else {
-                            timer.autoTurn = 0;
+                           Bart.autoTurn = 0;
                         }
                         if (yCenter > 100) {
-                            timer.autoForward = -0.1;
+                           Bart.autoForward = -0.1;
                         } else if (yCenter < 60) {
-                            timer.autoForward = 0.1;
+                           Bart.autoForward = 0.1;
                         } else {
-                            timer.autoForward = 0;
+                           Bart.autoForward = 0;
                         }
                     }
                 }
@@ -475,8 +476,8 @@ public class Technosauce extends LinearOpMode {
              */
 
 
-            telemetry.addData("Velocity", timer.getVelocityString());
-            telemetry.addData("Position", timer.getPositionString());
+            telemetry.addData("Velocity",Bart.getVelocityString());
+            telemetry.addData("Position",Bart.getPositionString());
 
             telemetry.update();
             /*
@@ -505,7 +506,7 @@ public class Technosauce extends LinearOpMode {
 //            }
 
 
-            timer.update();
+           Bart.update();
 
 
 
@@ -514,22 +515,22 @@ public class Technosauce extends LinearOpMode {
 
                 //allows a wait before you can press the button again
 
-                spinpos = (spinpos + timer.autoSpinBump);
+                spinpos = (spinpos +Bart.autoSpinBump);
 
 
-                timer.update();
+               Bart.update();
 
                 // --- Manual arm control with d-pad ---
-                targetOutake = timer.autoOutput;
+                targetOutake =Bart.autoOutput;
 
-                targetIntake = timer.autoInput;
+                targetIntake =Bart.autoInput;
 
 
                 // --- Drive control ---
-                double forward = timer.autoForward;
-                double strafe = timer.autoStrafe;
-                double turn = timer.autoTurn;
-                boolean flick = timer.autoFlick;
+                double forward =Bart.autoForward;
+                double strafe =Bart.autoStrafe;
+                double turn =Bart.autoTurn;
+                boolean flick =Bart.autoFlick;
 
                 double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1);
 
