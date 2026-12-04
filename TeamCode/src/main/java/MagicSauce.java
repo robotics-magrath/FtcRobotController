@@ -45,11 +45,11 @@ public class  MagicSauce extends LinearOpMode {
     // --- important variables ---
     private int targetIntake = 0;
     private boolean Inactor = false;
+    private boolean shooterstop = false;
+    private boolean liftUp = false;
     private double shooterOrder = 0;
     private double Reingager = 0;
-    boolean shooterstop = false;
     private double shootPower = 0;
-    private double v = 0;
     private double maxVel = 2000;
     private double F = 32767.0/maxVel;
     private double P = 0.1 * F;
@@ -174,6 +174,7 @@ public class  MagicSauce extends LinearOpMode {
         Robott timer = new Robott();
         timer.start(hardwareMap.get(GoBildaPinpointDriver.class,"odowheels"));
         int wait = 0;
+        int bumpWait = 0;
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
@@ -207,29 +208,41 @@ public class  MagicSauce extends LinearOpMode {
 
 
             if (gamepad2.dpad_up && shooterstop == false) {
-                shootPower += 0.1;
+                shootPower = 0.6;
                 shooterstop = true;
-                //blocker.setPosition(UNBLOCKED);
+                blocker.setPosition(UNBLOCKED);
             } else if (gamepad2.dpad_down && shooterstop == false){
-                shootPower -= 0.1;
+                shootPower = 0;
                 shooterstop = true;
-                //blocker.setPosition(BLOCKED);
+                blocker.setPosition(BLOCKED);
             }
 
             //--- intake controls ---
             if (gamepad2.dpad_left) {
                 targetIntake = 1;
             } else if (gamepad2.dpad_right) {
+                targetIntake = -1;
+            }
+            if (gamepad2.x) {
                 targetIntake = 0;
             }
 
-            //--- lifter controls ---
-            if (gamepad2.x) {
-                v = LIFTED;
-            } else if (gamepad2.y) {
-                v = UNLIFTED;
-            }
 
+            //--- lifter controls ---
+           if (gamepad2.left_bumper) {
+               lifter.setPosition(LIFTED);
+               liftUp = true;
+           }
+
+           if (liftUp == true) {
+               bumpWait += 1;
+           }
+
+           if (bumpWait == 50) {
+               lifter.setPosition(UNLIFTED);
+               liftUp = false;
+               bumpWait = 0;
+           }
 
 
             // --- Drive control ---
@@ -239,15 +252,15 @@ public class  MagicSauce extends LinearOpMode {
      
             double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1);
 
-            Leftfw.setPower((forward + strafe - turn/1.25) / denominator);
-            Leftbw.setPower((forward - strafe - turn/1.25) / denominator);
-            Rightfw.setPower((forward + strafe + turn/1.25) / denominator);
-            Rightbw.setPower((forward - strafe + turn/1.25) / denominator);
+            Leftfw.setPower((forward + strafe - turn/1) / denominator);
+            Leftbw.setPower((forward - strafe - turn/1) / denominator);
+            Rightfw.setPower((forward + strafe + turn/1) / denominator);
+            Rightbw.setPower((forward - strafe + turn/1) / denominator);
 
             // --- power settings for intake and shooter ---
                 Shooter.setVelocity(shootPower * maxVel);
                 Intake.setPower(targetIntake);
-                lifter.setPosition(v);
+
             // --- Telemetry ---
             telemetry.addData("lifter postition" ,lifter.getPosition());
             telemetry.addData("turret power" ,shootPower);
