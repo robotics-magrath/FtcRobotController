@@ -286,7 +286,6 @@ public class Technosauce extends LinearOpMode {
         DcMotor Shooter = hardwareMap.dcMotor.get("bluey");
         Servo lifter = hardwareMap.get(Servo.class, "lifter");
         Servo blocker = hardwareMap.get(Servo.class, "blocker");
-        touchSensor = hardwareMap.get(DigitalChannel.class, "Reingager");
         // Husky Hardware Mapping
         huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
 

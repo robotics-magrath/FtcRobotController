@@ -47,12 +47,13 @@ public class  MagicSauce extends LinearOpMode {
     private boolean Inactor = false;
     private double shooterOrder = 0;
     private double Reingager = 0;
-    private double shootPower = 0;
+    private double shootPower = 0.8;
     private double maxVel = 2600;
     private double F = 32767.0/maxVel;
     private double P = 0.1 * F;
     private double I = 0.1 * P;
     private double D = 0;
+
 
    public DcMotorEx Shooter;
 
@@ -158,6 +159,7 @@ public class  MagicSauce extends LinearOpMode {
 
         // --- Shooter setup ---
         Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         Shooter.setVelocityPIDFCoefficients(P, I, D, F);
 
         // --- touch sensor setup ---
@@ -201,11 +203,11 @@ public class  MagicSauce extends LinearOpMode {
         waitForStart();
             //--- shooter controls ---
             if (gamepad2.dpad_up) {
-                shootPower = 0.5;
-                blocker.setPosition(UNBLOCKED);
+                shootPower += 0.1;
+                //blocker.setPosition(UNBLOCKED);
             } else if (gamepad2.dpad_down){
-                shootPower = 0;
-                blocker.setPosition(BLOCKED);
+                shootPower -= 0.1;
+                //blocker.setPosition(BLOCKED);
             }
 
             //--- intake controls ---
@@ -236,12 +238,13 @@ public class  MagicSauce extends LinearOpMode {
             Rightbw.setPower((forward - strafe + turn/1.25) / denominator);
 
             // --- power settings for intake and shooter ---
-                Shooter.setPower(shootPower);
+                Shooter.setVelocity(shootPower * maxVel);
                 Intake.setPower(targetIntake);
 
             // --- Telemetry ---
 
             telemetry.addData("turret power" ,shootPower);
+            telemetry.addData("shooter velocity" , Shooter.getVelocity());
             telemetry.addData("Reingager" , Reingager);
             telemetry.update();
         }
