@@ -510,7 +510,7 @@ public class Technosauce extends LinearOpMode {
 
 
 
-                
+
 
                 //allows a wait before you can press the button again
 

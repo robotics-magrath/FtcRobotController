@@ -4,6 +4,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -34,8 +35,8 @@ public class  MagicSauce extends LinearOpMode {
     private RobotState currentState = RobotState.INIT;
 
     // --- set positions for disengager ---
-    private static final double BLOCKED = 1.0;
-    private static final double UNBLOCKED = -1.0;
+    private static final double BLOCKED = -1.0;
+    private static final double UNBLOCKED = 1.0;
 
     private static final double  LIFTED = 1.0;
     private static final double UNLIFTED = -1.0;
@@ -47,7 +48,13 @@ public class  MagicSauce extends LinearOpMode {
     private double shooterOrder = 0;
     private double Reingager = 0;
     private double shootPower = 0;
+    private double maxVel = 2600;
+    private double F = 32767.0/maxVel;
+    private double P = 0.1 * F;
+    private double I = 0.1 * P;
+    private double D = 0;
 
+   public DcMotorEx Shooter;
 
 
 
@@ -136,10 +143,9 @@ public class  MagicSauce extends LinearOpMode {
         DcMotor Rightfw = hardwareMap.dcMotor.get("Rightfw");
         DcMotor Leftfw = hardwareMap.dcMotor.get("Leftfw");
         DcMotor Intake = hardwareMap.dcMotor.get("Intake");
-        DcMotor Shooter = hardwareMap.dcMotor.get("bluey");
         Servo blocker = hardwareMap.get(Servo.class, "blocker");
         Servo lifter = hardwareMap.get(Servo.class, "lifter");
-
+        Shooter = hardwareMap.get(DcMotorEx.class, "bluey");
         // --- Drive motor setup ---
         Rightfw.setDirection(DcMotorSimple.Direction.REVERSE);
         Rightbw.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -149,6 +155,10 @@ public class  MagicSauce extends LinearOpMode {
         Intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Intake.setPower(targetIntake);
+
+        // --- Shooter setup ---
+        Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Shooter.setVelocityPIDFCoefficients(P, I, D, F);
 
         // --- touch sensor setup ---
 
@@ -190,22 +200,24 @@ public class  MagicSauce extends LinearOpMode {
 
         waitForStart();
             //--- shooter controls ---
-
-
-
-
             if (gamepad2.dpad_up) {
-                shootPower = 1;
-                targetIntake = 1;
+                shootPower = 0.5;
+                blocker.setPosition(UNBLOCKED);
             } else if (gamepad2.dpad_down){
                 shootPower = 0;
+                blocker.setPosition(BLOCKED);
+            }
+
+            //--- intake controls ---
+            if (gamepad2.dpad_left) {
+                targetIntake = 1;
+            } else if (gamepad2.dpad_right) {
                 targetIntake = 0;
             }
+
+            //--- lifter controls ---
             if (gamepad2.x) {
-                blocker.setPosition(UNBLOCKED);
                 lifter.setPosition(LIFTED);
-            } if (gamepad2.y) {
-                blocker.setPosition(BLOCKED);
                 lifter.setPosition(UNLIFTED);
             }
 
