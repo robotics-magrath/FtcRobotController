@@ -64,19 +64,7 @@ public class Technosauce extends LinearOpMode {
 
     // --- Helper class for timing
     static class Robott {
-        private enum TechnoState {
-            STATE,
-            MOVE,
-            SHOOT,
-            DELAY,
-            TURN,
-            FLICKER,
-            ODOSTOPLINE,
-            NEXT,
-            SHOOTSPIN,
-            SHOOTSPINDOWN,
 
-        }
 
         private TechnoState myState = TechnoState.NEXT;
         private final Robott.TechnoState currentState = TechnoState.NEXT;
@@ -86,13 +74,22 @@ public class Technosauce extends LinearOpMode {
         public int autoOutput = 0;
         public int autoInput = 0;
         public boolean autoFlick = false;
-        public int autoSpinBump = 0;
+        public int autoShoot = 0;
         private double Xcord = 0;
         private double Ycord = 0;
         private double Dcord = 0;
         private double Xps = 0;
         private double Yps = 0;
         private double Dps = 0;
+        private double point = 0;
+        private int Order = 0;
+        private boolean shootState = false;
+        private int autoLift = 0;
+
+        private const double North = Math.pi/2
+        private const double South = -Math.pi/2
+        private const double East = Math.pi
+        private const double West = 0;
 
         // moving variables
 
@@ -157,19 +154,21 @@ public class Technosauce extends LinearOpMode {
         void update() {
             odo.update();
             currentTime = System.currentTimeMillis() - startTime;
-            switch (myState) {
-                case MOVE:
-                    MovetoPosition();
+            switch (Order) {
+                case 0:
+                    MovetoPosition(0, 0);
+                    Order += 1
                     break;
-                case SHOOT:
+                case 1:
                     Shooting();
+                    Order += 1
                     break;
-                case SHOOTSPIN:
+                case 2:
                     autoSpinBump = 2;
                     myState = TechnoState.SHOOTSPINDOWN;
                     targetTime = currentTime + 500;
                     break;
-                case SHOOTSPINDOWN:
+                case 3:
                     autoSpinBump = 0;
                     if (currentTime > targetTime) {
                         autoOutput = 0;
@@ -177,19 +176,19 @@ public class Technosauce extends LinearOpMode {
                         myState = TechnoState.NEXT;
                     }
                     break;
-                case DELAY:
+                case 4:
                     if (currentTime > targetTime) {
                         myState = TechnoState.NEXT;
                     }
                     break;
-                case TURN:
+                case 5:
                     autoTurn = 1;
                     if (currentTime > targetTime) {
                         myState = TechnoState.NEXT;
                         autoTurn = 0;
                     }
                     break;
-                case ODOSTOPLINE:
+                case 6:
                     Pose2D pos = odo.getPosition();
                     if (pos.getY(DistanceUnit.MM) >= targetyoff) {
                         autoForward = 0;
@@ -227,27 +226,54 @@ public class Technosauce extends LinearOpMode {
             return pos.getY(DistanceUnit.CM);
         }
 
-        Double getOrientation() {
+        Double getDcoord() {
             Pose2D pos = odo.getPosition();
             return pos.getHeading(AngleUnit.RADIANS);
         }
-        void Shooting() {
-            
+        void turn(Dps) {
+            turnComputations();
+            if (Ddif >= 0.3) {
+                this.autoTurn = Dspeed;
+            } else if (Ddif <=-0.3) {
+                this.autoTurn = -Dspeed;
+            } else if (Ddif <=0.3 && >=-0.3) {
+                this.autoTurn = 0;
+            }
         }
-        
-        
-        
-        void MovetoPosition() {
+
+        void Shooting() {
+            shooterOrder += 1;
+
+            if (shootState == false)
+                if (shooterOrder >= 0){
+                this.autoInput = 1;
+                this.autoShoot = 1;
+                } else if (shooterOrder >= 100) {
+                this.autoLift = LIFTED;
+                } else if (shooterOrder >= 150) {
+                this.autoLift = UNLIFTED;
+                } else if (shooterOrder >= 200) {
+                this.autoInput = 0;
+                this.autoShoot = 0;
+                }
+        }
+
+
+       void turnComputations(double Xps, double Yps, ) {
+            private double Xdif = (Xps - getXcoord());
+            private double Ydif = (Yps - getYcoord());
+            private double Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
+            private Dps = Math.atan2(Xdif, Ydif);
+            private double Ddif = (Dps - getDcoord());
+            double Dspeed = (Math.abs(Dps - getDcoord()) / 5);
+        }
+
+
+        void MovetoPosition(double Xps, double Yps) {
             double Dswipswap;
-            double point = 0;
-            double Order = 0;
-            double Xdif = (Xps - this.getXcoord());
-            double Ydif = (Yps - this.getYcoord());
-            double Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
+            turnComputations(Xps, Yps);
             double Speed = (Distance / 10);
-            Dps = Math.atan2(Xdif, Ydif);
-            double Ddif = (Dps - Dcord);
-            double Dspeed = (Math.abs(Dps - Dcord) / 5);
+
 
             if (Ddif < -0.05) {
                 Dswipswap = 1;
@@ -261,8 +287,8 @@ public class Technosauce extends LinearOpMode {
                 this.autoTurn = (Dspeed * -1);
                 point = 0;
             } else if (Dswipswap == 1) {
-
                 this.autoTurn = Dspeed;
+
                 if (Distance >= 20) {
                     this.autoForward = Speed / 2;
                 } else if (Distance <= -20) {
@@ -465,7 +491,13 @@ public class Technosauce extends LinearOpMode {
 
            Bart.update();
 
-
+            if (autoShoot == 1) {
+                shootPower = 0.6;
+                blocker.setMode(UNBLOCKED);
+            } else if (autoShoot == 0) {
+                shootPower = 0;
+                blocker.setMode(BLOCKED);
+            }
 
 
 
@@ -476,8 +508,10 @@ public class Technosauce extends LinearOpMode {
                Bart.update();
 
                 // --- Manual arm control with d-pad ---
-
-                targetIntake =Bart.autoInput;
+                Shooter.setVelocity(shootPower * maxVel);
+                targetIntake = Bart.autoInput;
+                autoShoot = Bart.autoShoot;
+                lifter.setMode(Bart.autoLift);
 
 
                 // --- Drive control ---
