@@ -164,7 +164,6 @@ public class  MagicSauce extends LinearOpMode {
         Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         Shooter.setVelocityPIDFCoefficients(P, I, D, F);
 
-        // --- touch sensor setup ---
 
 
 

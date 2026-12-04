@@ -288,7 +288,7 @@ public class Technosauce extends LinearOpMode {
         DcMotor Rightfw = hardwareMap.dcMotor.get("Rightfw");
         DcMotor Leftfw = hardwareMap.dcMotor.get("Leftfw");
         DcMotor Intake = hardwareMap.dcMotor.get("Intake");
-        DcMotor Shooter = hardwareMap.dcMotor.get("bluey");
+        Shooter = hardwareMap.get(DcMotorEx.class, "bluey");
         Servo lifter = hardwareMap.get(Servo.class, "lifter");
         Servo blocker = hardwareMap.get(Servo.class, "blocker");
         // Husky Hardware Mapping
@@ -299,16 +299,20 @@ public class Technosauce extends LinearOpMode {
         Rightbw.setDirection(DcMotorSimple.Direction.REVERSE);
         Deadline rateLimit = new Deadline(READ_PERIOD, TimeUnit.SECONDS);
 
+        // --- Intake setup ---
+        Intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        Intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Intake.setPower(targetIntake);
+
+        // --- Shooter setup ---
+        Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        Shooter.setVelocityPIDFCoefficients(P, I, D, F);
 
 
 
-        /*
-        telemetry.addData("Status", "Initialized");
-        telemetry.addData("X offset", odo.getXOffset(DistanceUnit.MM));
-        telemetry.addData("Y offset", odo.getYOffset(DistanceUnit.MM));
-        telemetry.addData("Device Version Number:", odo.getDeviceVersion());
-        telemetry.addData("Heading Scalar", odo.getYawScalar());
-        telemetry.update();*/
+
 
         // Wait for the game to start (driver presses START)
         waitForStart();
@@ -320,36 +324,9 @@ public class Technosauce extends LinearOpMode {
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
 
-            /*
-            Request an update from the Pinpoint odometry computer. This checks almost all outputs
-            from the device in a single I2C read.
-             */
 
-
-            /*
-            Optionally, you can update only the heading of the device. This takes less time to read, but will not
-            pull any other data. Only the heading (which you can pull with getHeading() or in getPosition().
-             */
-            //odo.update(GoBildaPinpointDriver.ReadData.ONLY_UPDATE_HEADING);
-
-
-            /*if (gamepad1.a){
-                odo.resetPosAndIMU(); //resets the position to 0 and recalibrates the IMU
-            }
-
-            if (gamepad1.b){
-                odo.recalibrateIMU(); //recalibrates the IMU without resetting position
-            }/*
-
-            /*
-            This code prints the loop frequency of the REV Control Hub. This frequency is effected
-            by I²C reads/writes. So it's good to keep an eye on. This code calculates the amount
-            of time each cycle takes and finds the frequency (number of updates per second) from
-            that cycle time.
-             */
-            double counter = 1;
             double newTime = getRuntime();
-            double loopTime = newTime - oldTime;
+            double loopTime = newTime-oldTime;
             double frequency = 1 / loopTime;
             double loaded = 1;
             double Autocenter = 0;
@@ -482,32 +459,8 @@ public class Technosauce extends LinearOpMode {
 
             telemetry.addData("Velocity",Bart.getVelocityString());
             telemetry.addData("Position",Bart.getPositionString());
-
+            telemetry.addData("Status", "Initialized");
             telemetry.update();
-            /*
-            gets the current Velocity (x & y in mm/sec and heading in degrees/sec) and prints it.
-             */
-//            if (autoShoot == 1 && !Inactor) {
-//                Inactor = true;
-//                shooterOrder += 1;
-//                autoShoot = 0;
-//            }
-//
-//
-//            if (shooterOrder == 1) {
-//                Disengager.setPosition(DISENGAGER_DISENGAGED_POSITION);
-//                shooterOrder += 1;
-//            } else if (shooterOrder == 2) {
-//                if (0 == Reingager) {
-//                    Spool.setPower(0.3);
-//                } else if (Reingager == 1) {
-//                    Disengager.setPosition(DISENGAGER_ENGAGED_POSITION);
-//                    Spool.setPower(0);
-//                    shooterOrder += 1;
-//                }
-//            } else if (shooterOrder == 3) {
-//                shooterOrder = 0;
-//            }
 
 
            Bart.update();
