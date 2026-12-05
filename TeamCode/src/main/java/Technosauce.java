@@ -86,6 +86,7 @@ public class Technosauce extends LinearOpMode {
         private double South = -Math.PI/2;
         private double East = Math.PI;
         private double West = 0;
+        private double autoSpeed = 0;
 
         // moving variables
 
@@ -240,9 +241,9 @@ public class Technosauce extends LinearOpMode {
         void xMove(double Xps) {
             double Xdif = (Xps - getXcoord());
             if (Xdif >= 4) {
-                this.autoForward = 1;
+                this.autoForward = this.autoSpeed;
             } else if (Xdif <= 0) {
-                this.autoForward = -1;
+                this.autoForward = -this.autoSpeed;
             } else if (Xdif >=  && Xdif <= 4) {
                 this.autoForward = 0;
             }
@@ -251,11 +252,27 @@ public class Technosauce extends LinearOpMode {
         void yMove (double Yps) {
             double Ydif = (Yps - getYcoord());
             if (Ydif >= 4) {
-                this.autoStrafe = 1;
+                this.autoStrafe = this.autoSpeed;
             } else if (Ydif <= 0) {
-                this.autoStrafe = -1;
+                this.autoStrafe = -this.autoSpeed;
             } else if (Ydif >= 0 && Ydif <= 4) {
                 this.autoStrafe = 0;
+            }
+        }
+
+        void deceleration(){
+            double Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
+            double Xdif = (Xps - getXcoord());
+            double Ydif = (Yps - getYcoord());
+
+            if (Distance>=20){
+                this.autoSpeed;
+            } else if (Distance<=20){
+                this.autoSpeed = 0.5;
+            } else if (Distance<=10){
+                this.autoSpeed = 0.25;
+            } else if (Distance == 0){
+                this.autoSpeed = 0;
             }
         }
 
