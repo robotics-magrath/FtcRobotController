@@ -237,7 +237,27 @@ public class Technosauce extends LinearOpMode {
             }
         }
 
+        void xMove(double Xps) {
+            double Xdif = (Xps - getXcoord());
+            if (Xdif >= 4) {
+                this.autoForward = 1;
+            } else if (Xdif <= 0) {
+                this.autoForward = -1;
+            } else if (Xdif >=  && Xdif <= 4) {
+                this.autoForward = 0;
+            }
+        }
 
+        void yMove (double Yps) {
+            double Ydif = (Yps - getYcoord());
+            if (Ydif >= 4) {
+                this.autoStrafe = 1;
+            } else if (Ydif <= 0) {
+                this.autoStrafe = -1;
+            } else if (Ydif >= 0 && Ydif <= 4) {
+                this.autoStrafe = 0;
+            }
+        }
 
 
 
