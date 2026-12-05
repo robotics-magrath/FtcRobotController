@@ -146,12 +146,17 @@ public class  MagicSauce extends LinearOpMode {
         DcMotor Rightfw = hardwareMap.dcMotor.get("Rightfw");
         DcMotor Leftfw = hardwareMap.dcMotor.get("Leftfw");
         DcMotor Intake = hardwareMap.dcMotor.get("Intake");
+
         Servo blocker = hardwareMap.get(Servo.class, "blocker");
         Servo lifter = hardwareMap.get(Servo.class, "lifter");
         Shooter = hardwareMap.get(DcMotorEx.class, "bluey");
         // --- Drive motor setup ---
         Rightfw.setDirection(DcMotorSimple.Direction.REVERSE);
         Rightbw.setDirection(DcMotorSimple.Direction.REVERSE);
+        Rightfw.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Rightbw.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Leftfw.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Leftbw.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // --- Intake setup ---
         Intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -206,11 +211,11 @@ public class  MagicSauce extends LinearOpMode {
             //--- shooter controls ---
 
 
-            if (gamepad2.dpad_up && shooterstop == false) {
-                shootPower = 0.6;
+            if (gamepad2.dpad_up && !shooterstop) {
+                shootPower = 0.57;
                 shooterstop = true;
                 blocker.setPosition(UNBLOCKED);
-            } else if (gamepad2.dpad_down && shooterstop == false){
+            } else if (gamepad2.dpad_down && !shooterstop){
                 shootPower = 0;
                 shooterstop = true;
                 blocker.setPosition(BLOCKED);
@@ -220,10 +225,10 @@ public class  MagicSauce extends LinearOpMode {
             if (gamepad2.dpad_left) {
                 targetIntake = 1;
             } else if (gamepad2.dpad_right) {
-                targetIntake = -1;
+                targetIntake = 0;
             }
             if (gamepad2.x) {
-                targetIntake = 0;
+                targetIntake = -1;
             }
 
 
@@ -249,12 +254,12 @@ public class  MagicSauce extends LinearOpMode {
             double strafe = gamepad1.left_stick_x;
             double turn = gamepad1.right_stick_x;
      
-            double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1);
+            double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1.25);
 
-            Leftfw.setPower((forward + strafe - turn/1) / denominator);
-            Leftbw.setPower((forward - strafe - turn/1) / denominator);
-            Rightfw.setPower((forward + strafe + turn/1) / denominator);
-            Rightbw.setPower((forward - strafe + turn/1) / denominator);
+            Leftfw.setPower((forward + strafe - turn/1.25) / denominator);
+            Leftbw.setPower((forward - strafe - turn/1.25) / denominator);
+            Rightfw.setPower((forward + strafe + turn/1.25) / denominator);
+            Rightbw.setPower((forward - strafe + turn/1.25) / denominator);
 
             // --- power settings for intake and shooter ---
                 Shooter.setVelocity(shootPower * maxVel);
