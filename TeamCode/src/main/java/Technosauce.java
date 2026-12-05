@@ -153,7 +153,7 @@ public class Technosauce extends LinearOpMode {
             currentTime = System.currentTimeMillis() - startTime;
             switch (Order) {
                 case 0:
-                   Shooting();
+                   turn(North);
                     break;
                 case 1:
 
