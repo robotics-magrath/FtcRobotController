@@ -39,7 +39,7 @@ public class Technosauce extends LinearOpMode {
     // Arm and wrist target positions for each state
 
 
-    private static final double BLOCKED = -1.0;
+    private static final double BLOCKED = -0.4;
     private static final double UNBLOCKED = 1.0;
 
 
@@ -153,16 +153,16 @@ public class Technosauce extends LinearOpMode {
             currentTime = System.currentTimeMillis() - startTime;
             switch (Order) {
                 case 0:
-                   turn(North);
+                   Shooting();
                     break;
                 case 1:
-
+                    yMove(-30);
                     break;
                 case 2:
-
+                    xMove(130);
                     break;
                 case 3:
-
+                    yMove(-50);
                     break;
                 case 4:
 
@@ -223,11 +223,12 @@ public class Technosauce extends LinearOpMode {
         void Shooting() {
             shooterOrder += 1;
 
-            if (shootState == false)
-                if (shooterOrder >= 0){
+            if (!shootState)
+                if (shooterOrder >= 0 && shooterOrder <= 150){
+                this.autoLift = (int) UNLIFTED;
                 this.autoInput = 1;
                 this.autoShoot = 1;
-                }  else if (shooterOrder >= 300) {
+                }  else if (shooterOrder >= 150) {
                 this.autoInput = 0;
                 this.autoShoot = 0;
                 shootState = true;
@@ -244,8 +245,9 @@ public class Technosauce extends LinearOpMode {
                 this.autoForward = this.autoSpeed;
             } else if (Xdif <= 0) {
                 this.autoForward = -this.autoSpeed;
-            } else if (Xdif >=  && Xdif <= 4) {
+            } else if (Xdif >= 0 && Xdif <= 4) {
                 this.autoForward = 0;
+                Order += 1;
             }
         }
 
@@ -257,24 +259,25 @@ public class Technosauce extends LinearOpMode {
                 this.autoStrafe = -this.autoSpeed;
             } else if (Ydif >= 0 && Ydif <= 4) {
                 this.autoStrafe = 0;
+                Order += 1;
             }
         }
 
-        void deceleration(){
-            double Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
-            double Xdif = (Xps - getXcoord());
-            double Ydif = (Yps - getYcoord());
-
-            if (Distance>=20){
-                this.autoSpeed;
-            } else if (Distance<=20){
-                this.autoSpeed = 0.5;
-            } else if (Distance<=10){
-                this.autoSpeed = 0.25;
-            } else if (Distance == 0){
-                this.autoSpeed = 0;
-            }
-        }
+//        void deceleration(){
+//            double Distance = (Math.sqrt((Math.pow((Xdif), 2)) + (Math.pow((Ydif), 2))));
+//            double Xdif = (Xps - getXcoord());
+//            double Ydif = (Yps - getYcoord());
+//
+//            if (Distance>=20){
+//                this.autoSpeed;
+//            } else if (Distance<=20){
+//                this.autoSpeed = 0.5;
+//            } else if (Distance<=10){
+//                this.autoSpeed = 0.25;
+//            } else if (Distance == 0){
+//                this.autoSpeed = 0;
+//            }
+//        }
 
 
 

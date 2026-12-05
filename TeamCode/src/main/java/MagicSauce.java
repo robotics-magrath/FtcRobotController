@@ -35,7 +35,7 @@ public class  MagicSauce extends LinearOpMode {
     private RobotState currentState = RobotState.INIT;
 
     // --- set positions for disengager ---
-    private static final double BLOCKED = -1.0;
+    private static final double BLOCKED = -0.4;
     private static final double UNBLOCKED = 1.0;
 
     private static final double  LIFTED = -1.0;
